@@ -1,0 +1,101 @@
+<div [innerHTML]="defs | html"></div>
+
+<header class="cover">
+  <div class="picture" [innerHTML]="cover | html"></div>
+  <nav class="links" aria-label="Main">
+    <a routerLink="/codex">Codex</a>
+    <a routerLink="/volume">Your volume</a>
+    <a [href]="repo">GitHub</a>
+  </nav>
+  <div class="words">
+    <h1>KOMA</h1>
+    <p class="line">The CSS manga you play.</p>
+    <p class="about">
+      A city drawn on paper has lost all its styles. Every page arrives broken. Write the CSS, and
+      the page is inked.
+    </p>
+    <p class="go">
+      <a class="btn main" [routerLink]="'/play/' + current().id">
+        {{ started() ? 'Continue on page ' + current().number : 'Open page 1' }}
+      </a>
+      <a class="btn" href="#chapters">See the chapters</a>
+    </p>
+  </div>
+  <p class="side" lang="ja" aria-hidden="true">コマ</p>
+</header>
+
+<section class="how">
+  <div class="demo">
+    <app-stage
+      [page]="demo"
+      [code]="typed()"
+      [playing]="true"
+      (judged)="inked.set($event.verdict.win)"
+    />
+  </div>
+  <div class="explain">
+    <h2>The blue pencil shows where it belongs</h2>
+    <p>
+      Artists sketch in light blue, then draw over it in black. Here the sketch is the target, and
+      your CSS is the ink.
+    </p>
+    <pre aria-hidden="true"><code>{{ demo.level.selector }} {{ '{' }}
+  display: grid;
+  {{ typed() }}<i></i>
+{{ '}' }}</code></pre>
+    <p class="result" [class.inked]="inked()">
+      {{ inked() ? 'The page is inked.' : 'Still a sketch.' }}
+    </p>
+    <p>
+      KOMA looks at the page, not at your text. It measures where every box ended up in your
+      browser, so any CSS that gives the right result is right.
+    </p>
+  </div>
+</section>
+
+<main class="chapters" id="chapters">
+  <h2>Twelve chapters, {{ total }} pages</h2>
+  <p class="lead">
+    Nine chapters of CSS, from the first box to scroll-driven animations. Then Sass, Tailwind and
+    Bootstrap, compiled live while you type.
+  </p>
+  <ol class="koma">
+    @for (chapter of chapters; track chapter.slug) {
+      <li [style.--paper]="chapter.paper" [style.--spot]="chapter.spot">
+        <a [routerLink]="['/play', chapter.slug, chapter.levels[0].slug]">
+          <span class="art-box" [innerHTML]="chapter.cover | html"></span>
+          <span class="label">
+            <span class="kanji" lang="ja" aria-hidden="true">{{ chapter.kanji }}</span>
+            <strong>{{ chapter.number }}. {{ chapter.title }}</strong>
+            <span>{{ chapter.about }}</span>
+            <span class="ticks">
+              <span class="sr">{{ solvedIn(chapter.ids) }} of 5 pages inked</span>
+              @for (id of chapter.ids; track id) {
+                <i [class.solved]="progress.solved(id)"></i>
+              }
+            </span>
+          </span>
+        </a>
+      </li>
+    }
+  </ol>
+</main>
+
+<footer>
+  <h2>Nothing to install. Nothing to pay.</h2>
+  <p>
+    KOMA runs in your browser and keeps your progress there. The story, the art and the code are
+    open source, and every page is tested in a real browser before it is printed.
+  </p>
+  <p class="go">
+    <a class="btn main" [routerLink]="'/play/' + current().id">
+      {{ started() ? 'Continue reading' : 'Start reading' }}
+    </a>
+    <a class="btn" [href]="repo">Star it on GitHub</a>
+  </p>
+  <p class="made">
+    Made by Vishnu Bandgar, Software Developer. Also:
+    <a href="https://github.com/vishnu1845/ng-mastery">NgMastery</a> for Angular and
+    <a href="https://github.com/vishnu1845/js-proof">JSProof</a> for JavaScript.
+  </p>
+</footer>

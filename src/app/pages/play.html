@@ -1,0 +1,151 @@
+<header class="bar">
+  <a class="logo" routerLink="/" aria-label="KOMA, home">KOMA</a>
+  <p class="where">
+    <span class="kanji" lang="ja" aria-hidden="true">{{ page().chapter.kanji }}</span>
+    <span>{{ page().chapter.number }}. {{ page().chapter.title }}</span>
+  </p>
+  <nav class="dots" aria-label="Pages of this chapter">
+    @for (level of page().chapter.levels; track level.slug) {
+      <a
+        [routerLink]="['/play', page().chapter.slug, level.slug]"
+        [class.solved]="progress.solved(page().chapter.slug + '/' + level.slug)"
+        [attr.aria-current]="level === page().level ? 'page' : null"
+        [attr.aria-label]="level.title"
+        [title]="level.title"
+      ></a>
+    }
+  </nav>
+  <button
+    type="button"
+    class="index-button"
+    (click)="showIndex.set(!showIndex())"
+    [attr.aria-expanded]="showIndex()"
+  >
+    Contents
+  </button>
+</header>
+
+@if (showIndex()) {
+  <nav class="index" aria-label="Contents">
+    @for (chapter of chapters; track chapter.slug) {
+      <section [style.--spot]="chapter.spot">
+        <h2>{{ chapter.number }}. {{ chapter.title }}</h2>
+        <ol>
+          @for (level of chapter.levels; track level.slug) {
+            <li [class.solved]="progress.solved(chapter.slug + '/' + level.slug)">
+              <a
+                [routerLink]="['/play', chapter.slug, level.slug]"
+                (click)="showIndex.set(false)"
+                >{{ level.concept }}</a
+              >
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  </nav>
+}
+
+<main class="play">
+  <section class="page" aria-label="The page">
+    <app-stage [page]="page()" [code]="code()" [playing]="true" (judged)="judged($event)" />
+    @if (flash()) {
+      <svg class="burst" viewBox="0 0 600 840" aria-hidden="true" [innerHTML]="burst | html"></svg>
+    }
+  </section>
+
+  <section class="desk" aria-label="Your desk">
+    <p class="count">Page {{ page().number }} of {{ total }}</p>
+    <h1>{{ page().level.title }}</h1>
+    <p class="story">{{ page().level.story }}</p>
+    <p class="task">{{ page().level.task }}</p>
+
+    @if (page().level.given; as given) {
+      <div class="given">
+        <h2>On the page</h2>
+        <app-code-view [code]="given" />
+      </div>
+    }
+
+    <div class="editor" [class.won]="won()">
+      <h2>{{ where() }}</h2>
+      @if (page().level.before; as before) {
+        <app-code-view class="fixed" [code]="before" />
+      }
+      @if (page().level.kind === 'rule') {
+        <app-code-view class="fixed" [code]="page().level.selector + ' {'" />
+        @for (line of page().level.locked; track line) {
+          <app-code-view class="fixed inside" [code]="line" />
+        }
+      }
+      @if (page().level.kind === 'classes') {
+        <app-code-view class="fixed" code='<div class="' />
+      }
+      <app-code-field [code]="code()" (codeChange)="type($event)" [label]="where()" />
+      @if (page().level.kind === 'classes') {
+        <app-code-view class="fixed" code='">' />
+      }
+      @if (page().level.kind === 'rule') {
+        <app-code-view class="fixed" code="}" />
+      }
+      @if (page().level.after; as after) {
+        <app-code-view class="fixed" [code]="after" />
+      }
+    </div>
+
+    <p class="status" [class.won]="won()" role="status">{{ status() }}</p>
+    @if (message()) {
+      <p class="message">{{ message() }}</p>
+    }
+
+    @if (won()) {
+      <div class="why">
+        <p>{{ page().level.why }}</p>
+        @if (page().level.also; as also) {
+          <details>
+            <summary>Two answers that work</summary>
+            <app-code-view [code]="page().level.answer" />
+            <app-code-view [code]="also" />
+          </details>
+        }
+        <a [routerLink]="['/codex', page().chapter.slug, page().level.slug]"
+          >More about {{ page().level.concept }}</a
+        >
+      </div>
+    }
+
+    <div class="actions">
+      @if (won()) {
+        <button type="button" class="btn main" (click)="next()">
+          {{ following() ? 'Turn the page' : 'Read your volume' }}
+        </button>
+      } @else if (help() < 3) {
+        <button type="button" class="btn" (click)="hint()">
+          {{ help() < 2 ? 'Give me a hint' : 'Show the answer' }}
+        </button>
+      }
+      <button type="button" class="btn quiet" (click)="restart()">Start over</button>
+    </div>
+
+    @if (help() && !won()) {
+      <ol class="hints">
+        <li>{{ page().level.hints[0] }}</li>
+        @if (help() > 1) {
+          <li>{{ page().level.hints[1] }}</li>
+        }
+        @if (help() > 2) {
+          <li><app-code-view [code]="page().level.answer" /></li>
+        }
+      </ol>
+    }
+
+    <nav class="turn" aria-label="Other pages">
+      @if (previous(); as page) {
+        <a [routerLink]="'/play/' + page.id">Back: {{ page.level.concept }}</a>
+      }
+      @if (following(); as page) {
+        <a [routerLink]="'/play/' + page.id">Skip to: {{ page.level.concept }}</a>
+      }
+    </nav>
+  </section>
+</main>

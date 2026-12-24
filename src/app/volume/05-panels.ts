@@ -1,0 +1,200 @@
+import {
+  beta,
+  hakushi,
+  hakushiMask,
+  sumiDark,
+  sumiEyes,
+  sumiFace,
+  sumiRoof,
+  slash,
+  waku,
+} from '../art/people';
+import { alley, cityNight, crowd, crows, duel, impact, nib, storm } from '../art/places';
+import type { Chapter } from '../engine/level';
+import { cap, panel, say, sfx } from './parts';
+
+const card = (name: string, role: string, art: string, text: string): string =>
+  `<article class="card">${panel('photo', art)}<h3 data-k>${name}<small>${role}</small></h3><p data-k>${text}</p></article>`;
+
+export const panels: Chapter = {
+  slug: 'panels',
+  number: 5,
+  title: 'The Panel Master',
+  kanji: '駒割り',
+  about: 'Grid',
+  intro:
+    'Komawari is the art of cutting a page into panels. Grid is the same art in CSS: draw the lines first, then decide which panel lives between them.',
+  paper: '#f9ebee',
+  spot: '#d6335c',
+  levels: [
+    {
+      slug: 'columns',
+      title: 'Two to one',
+      concept: 'grid-template-columns and fr',
+      story:
+        '“A row is a sentence,” says Waku. “A page is a poem.” He draws one vertical line, not in the middle. The big side is for what matters.',
+      task: 'Make two columns. The left one gets two shares of the space, the right one gets one.',
+      kind: 'rule',
+      html: `<div class="koma">${panel('', cityNight, cap('Third district, midnight.', 'left:0;top:0'))}${panel('', sumiDark)}${panel('', duel, sfx('ギン', 'right:20px;top:20px'))}${panel('', hakushiMask)}</div>`,
+      css: '.koma{height:780px;grid-template-rows:1fr 1fr}',
+      selector: '.koma',
+      locked: ['display: grid;', 'gap: 12px;'],
+      start: '',
+      answer: 'grid-template-columns: 2fr 1fr;',
+      also: 'grid-template-columns: 352px 176px;',
+      wrong: [
+        'grid-template-columns: 1fr 1fr;',
+        'grid-template-columns: 1fr 2fr;',
+        'grid-template-columns: 66% 33%;',
+      ],
+      hints: [
+        'List the columns from left to right, with a space between them.',
+        'fr means a share of the free space.',
+      ],
+      why: 'Each value is one column. fr shares what is left after the gaps: 540 - 12 = 528px, three shares, so 352 and 176. Percentages ignore the gap, and 66% + 33% + 12px is already too wide.',
+      learn: {
+        what: 'grid-template-columns draws the columns. fr is a share of the space that is left after gaps and fixed sizes.',
+        code: '.layout {\n  display: grid;\n  grid-template-columns: 240px 1fr;\n  gap: 24px;\n}',
+        trap: '1fr really means minmax(auto, 1fr), so a long word can make a column wider. Use minmax(0, 1fr) for strictly equal columns.',
+        docs: 'css.properties.grid-template-columns',
+        feature: 'grid',
+      },
+    },
+    {
+      slug: 'areas',
+      title: 'Draw it with words',
+      concept: 'grid-template-areas',
+      story:
+        'Waku gives her a brush and an empty sheet. “Don’t calculate. Draw the page.” In CSS you can do exactly that, with letters.',
+      task: 'Three rows: city across the whole width; then eyes over two columns with blade next to it; then mask over two columns, with blade still next to it.',
+      kind: 'rule',
+      html: `<div class="koma">${panel('city', cityNight)}${panel('eyes', sumiEyes)}${panel('mask', hakushi)}${panel('blade', alley, sfx('ザッ', 'right:8px;bottom:28px;font-size:58px'))}</div>`,
+      css: '.koma{height:780px}.city{grid-area:city}.eyes{grid-area:eyes}.mask{grid-area:mask}.blade{grid-area:blade}',
+      given:
+        '.city  { grid-area: city; }\n.eyes  { grid-area: eyes; }\n.mask  { grid-area: mask; }\n.blade { grid-area: blade; }',
+      selector: '.koma',
+      locked: [
+        'display: grid;',
+        'gap: 12px;',
+        'grid-template-columns: 1fr 1fr 1fr;',
+        'grid-template-rows: 250px 180px 1fr;',
+      ],
+      start: 'grid-template-areas:\n  "city city city";',
+      answer: 'grid-template-areas:\n  "city city city"\n  "eyes eyes blade"\n  "mask mask blade";',
+      also: 'grid-template-areas: "city city city" "eyes eyes blade" "mask mask blade";',
+      wrong: [
+        'grid-template-areas: "city city city" "eyes blade blade" "mask mask blade";',
+        'grid-template-areas: "city city city" "eyes eyes blade";',
+        'grid-template-areas: "city city city" "eyes eyes blade" "mask mask mask";',
+      ],
+      hints: [
+        'One string is one row. One word is one column. Repeat a word to make the panel wider or taller.',
+        'You need three strings with three words each, and one semicolon at the very end.',
+      ],
+      why: 'Every string is a row, every word a cell. Repeating a word stretches that panel. Each area must be a rectangle, or the browser throws the whole value away. A dot leaves a cell empty.',
+      learn: {
+        what: 'grid-template-areas draws the layout as text. grid-area gives a child its name.',
+        code: '.app {\n  display: grid;\n  grid-template-areas:\n    "head head"\n    "side main";\n}',
+        trap: 'An L-shape is not allowed. If one area is not a rectangle, the whole declaration is ignored.',
+        docs: 'css.properties.grid-template-areas',
+        feature: 'grid',
+      },
+    },
+    {
+      slug: 'span',
+      title: 'The splash panel',
+      concept: 'grid-column and line numbers',
+      story:
+        'Every page has one panel that matters most. Waku calls it misegoma, the panel you show. It never stands in line with the others.',
+      task: 'Let the splash panel reach from the first grid line to the last one.',
+      kind: 'rule',
+      html: `<div class="koma">${panel('', crows)}${panel('', nib)}${panel('', sumiFace)}${panel('splash', slash, sfx('ズバァッ', 'left:22px;top:20px;font-size:88px'))}${panel('', impact)}${panel('', hakushiMask)}${panel('', storm)}</div>`,
+      css: '.koma{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;height:780px;grid-template-rows:170px 1fr 170px;grid-auto-rows:170px}',
+      given: '.koma {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 12px;\n}',
+      selector: '.splash',
+      start: '',
+      answer: 'grid-column: 1 / -1;',
+      also: 'grid-column: span 3;',
+      wrong: ['width: 300%;', 'grid-column: 1 / 3;', 'grid-row: 1 / -1;'],
+      hints: [
+        'Grid lines are numbered from 1. Three columns have four lines.',
+        'You can also count from the end: -1 is the last line.',
+      ],
+      why: 'You name the start line and the end line. Three columns have four lines, so 1 / 4 works too. 1 / -1 is better: it stays right when the number of columns changes.',
+      learn: {
+        what: 'grid-column: start / end places an item between two grid lines. span 2 means “two columns wide, wherever you are”.',
+        code: '.hero  { grid-column: 1 / -1; }\n.photo { grid-column: span 2; }',
+        trap: '-1 is the last line of the columns you wrote down. Columns the browser adds by itself don’t count.',
+        docs: 'css.properties.grid-column',
+        feature: 'grid',
+      },
+    },
+    {
+      slug: 'auto-fit',
+      title: 'As many as fit',
+      concept: 'repeat(), auto-fit and minmax()',
+      story:
+        'The erased come back, one after another. There is a wide street and a narrow one, and nobody knows how many will come. The grid has to find its own number.',
+      task: 'One rule for both streets: as many columns as fit, each at least 120px wide, sharing the rest equally.',
+      kind: 'rule',
+      html: `<div class="street wide">${[2, 4, 6, 8, 10, 12, 14, 16].map((s) => panel('', crowd(s))).join('')}</div><div class="low"><div class="street">${[3, 5, 7, 9].map((s) => panel('', crowd(s))).join('')}</div>${panel('waku', waku, say('Count them.', 'left:20px;top:22px'), '')}</div>`,
+      css: '.street{grid-auto-rows:170px}.low{display:grid;grid-template-columns:264px 1fr;gap:12px;margin-top:16px}.waku{height:412px}.low .street{grid-auto-rows:200px}',
+      selector: '.street',
+      locked: ['display: grid;', 'gap: 12px;'],
+      start: '',
+      answer: 'grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));',
+      also: 'grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));',
+      wrong: [
+        'grid-template-columns: repeat(4, 1fr);',
+        'grid-template-columns: repeat(auto-fit, 120px);',
+        'grid-template-columns: minmax(120px, 1fr);',
+      ],
+      hints: [
+        'repeat() can count by itself when you write auto-fit instead of a number.',
+        'minmax(120px, 1fr) is a column that is at least 120px and grows from there.',
+      ],
+      why: 'The browser puts in as many 120px columns as it can, then 1fr shares out the rest. Four in the wide street, two in the narrow one, and no media query.',
+      learn: {
+        what: 'repeat(auto-fit, minmax(MIN, 1fr)) makes a responsive grid without media queries.',
+        code: '.gallery {\n  display: grid;\n  grid-template-columns:\n    repeat(auto-fit, minmax(min(240px, 100%), 1fr));\n}',
+        trap: 'auto-fill keeps empty columns, auto-fit closes them. You only see the difference when there are few items.',
+        docs: 'css.properties.grid-template-columns.repeat',
+        feature: 'grid',
+      },
+    },
+    {
+      slug: 'subgrid',
+      title: 'Lines that agree',
+      concept: 'subgrid',
+      story:
+        'Three allies, three cards. Their names have different lengths, so their stories start at different heights. “Panels that ignore each other,” says Waku, “are not a page.”',
+      task: 'Each card already covers three rows of the big grid. Let its own rows use the lines of that grid.',
+      kind: 'rule',
+      html: `<div class="cards">${card('Sumi', 'The last inker', sumiFace, 'Draws with a pen as tall as she is. Has not slept since the walls went white.')}${card('Beta, the boy who paints the night', 'Solid black', beta, 'Fills everything he touches. Says light is only a mistake.')}${card('Waku', 'Master of frames', waku, 'Cut the first street of Koma with one line. Still complains that it was not straight.')}</div>${panel('low', sumiRoof, cap('Three against nothing.', 'left:0;top:0'), '')}`,
+      css: '.cards{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto auto;gap:0 14px}.photo{height:200px}.card h3{padding:12px 0 8px;border-bottom:3px solid var(--ink);font:400 19px/1.2 "Dela Gothic One",sans-serif}.card small{display:block;margin-top:4px;font:700 13px/1.3 "Zen Kaku Gothic New",sans-serif;color:var(--spot)}.card p{padding-top:10px;font-size:15px}.card{align-content:start}.low{position:absolute;left:30px;right:30px;bottom:30px;height:270px}',
+      given: '.cards {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n}',
+      selector: '.card',
+      locked: ['display: grid;', 'grid-row: span 3;'],
+      start: '',
+      answer: 'grid-template-rows: subgrid;',
+      also: 'grid-template: subgrid / none;',
+      wrong: [
+        'grid-template-rows: auto auto auto;',
+        'grid-template-columns: subgrid;',
+        'align-items: stretch;',
+      ],
+      hints: [
+        'Now every card makes its own three rows. They should borrow the rows of the parent.',
+        'Instead of a list of sizes, grid-template-rows accepts one special word.',
+      ],
+      why: 'With subgrid the card stops making its own rows and uses the parent’s lines. The tallest heading sets the height of that row for all cards, so the text below starts on one line.',
+      learn: {
+        what: 'subgrid lets a nested grid use the lines of its parent, for rows, columns or both.',
+        code: '.card {\n  display: grid;\n  grid-row: span 3;\n  grid-template-rows: subgrid;\n}',
+        trap: 'Forget grid-row: span 3 and the subgrid has only one row, with everything on top of each other.',
+        docs: 'css.properties.grid-template-rows.subgrid',
+        feature: 'subgrid',
+      },
+    },
+  ],
+};

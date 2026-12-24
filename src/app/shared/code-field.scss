@@ -1,0 +1,38 @@
+:host {
+  position: relative;
+  display: grid;
+  min-height: 60px;
+  background: #0d0b14;
+}
+pre,
+textarea {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 0;
+  font: 500 16px/1.65 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+pre code {
+  font: inherit;
+}
+textarea {
+  overflow: hidden;
+  resize: none;
+  background: none;
+  color: transparent;
+  caret-color: #fff;
+  border-radius: 0;
+}
+textarea:focus-visible {
+  outline: 3px solid var(--spot);
+  outline-offset: 0;
+}
+textarea::selection {
+  background: #663399aa;
+  color: transparent;
+}

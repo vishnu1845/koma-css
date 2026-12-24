@@ -1,0 +1,123 @@
+import { expect, type Page, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { PAGES } from '../src/app/volume/volume';
+
+const paths = [
+  ...readFileSync('dist/koma-css/browser/sitemap.xml', 'utf8').matchAll(
+    /<loc>https?:\/\/[^/]+([^<]*)/g,
+  ),
+].map(([, path]) => path || '/');
+
+const watch = (page: Page): string[] => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text());
+  });
+  return problems;
+};
+const editor = (page: Page) => page.locator('app-code-field textarea');
+const status = (page: Page) => page.locator('.status');
+
+test('every page opens without errors, has its own title and fits the screen', async ({ page }) => {
+  test.setTimeout(300_000);
+  const problems = watch(page);
+  const titles = new Set<string>();
+  for (const path of paths) {
+    await page.goto(path);
+    await expect(page.locator('h1')).toHaveCount(1);
+    titles.add(await page.title());
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
+  }
+  expect(titles.size).toBe(paths.length);
+  expect(problems).toEqual([]);
+});
+
+test('solve a page: wrong first, then right, then turn the page', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('/play/blank/height');
+  await expect(status(page)).toHaveText('0 of 2 boxes are on the blue lines');
+  await editor(page).fill('heigt: 500px;');
+  await expect(page.locator('.message')).toContainText('heigt');
+  await editor(page).fill('height: 500px;');
+  await expect(status(page)).toHaveText('The page is inked.');
+  await page.getByRole('button', { name: 'Turn the page' }).click();
+  await expect(page).toHaveURL(/blank\/padding/);
+  await expect(page.locator('h1')).toHaveText('Words against the wall');
+  await expect(editor(page)).toHaveValue('');
+  expect(problems).toEqual([]);
+});
+
+test('hints open one at a time, the answer comes last', async ({ page }) => {
+  await page.goto('/play/blade/flex');
+  await page.getByRole('button', { name: 'Give me a hint' }).click();
+  await expect(page.locator('.hints li')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Give me a hint' }).click();
+  await page.getByRole('button', { name: 'Show the answer' }).click();
+  await expect(page.locator('.hints li')).toHaveCount(3);
+  await expect(page.locator('.hints')).toContainText('display: flex;');
+});
+
+test('a solved page is still there after a reload, and in the volume', async ({ page }) => {
+  await page.goto('/play/names/class');
+  await editor(page).fill('.sumi');
+  await expect(status(page)).toHaveText('The page is inked.');
+  await page.reload();
+  await expect(editor(page)).toHaveValue('.sumi');
+  await expect(status(page)).toHaveText('The page is inked.');
+  await page.goto('/volume');
+  await expect(page.locator('header p')).toContainText('1 of 60 pages are inked');
+});
+
+test('all 60 pages can be played from the first to the last', async ({ page }) => {
+  test.setTimeout(300_000);
+  const problems = watch(page);
+  await page.goto(`/play/${PAGES[0].id}`);
+  for (const { id, level, number } of PAGES) {
+    await expect(page.locator('h1')).toHaveText(level.title);
+    await expect(status(page), `${id} is solved before anybody typed`).not.toHaveText(
+      /^$|The page is inked/,
+      { timeout: 15_000 },
+    );
+    await editor(page).fill(level.answer);
+    await expect(status(page), id).toHaveText('The page is inked.', { timeout: 15_000 });
+    await page
+      .getByRole('button', { name: number === 60 ? 'Read your volume' : 'Turn the page' })
+      .click();
+  }
+  await expect(page.locator('header p')).toContainText('All 60 pages are inked');
+  expect(problems).toEqual([]);
+});
+
+for (const [name, path, code] of [
+  [
+    'Sass',
+    '/play/forge/nesting',
+    '.panel {\n  &.night {\n    border: 14px double var(--spot);\n  }\n}',
+  ],
+  ['Tailwind', '/play/hand/utilities', 'flex gap-3'],
+  ['Bootstrap', '/play/guild/columns', 'col-8'],
+  ['stacking', '/play/frame/stacking', 'z-index: 3;'],
+])
+  test(`${name} works on the live page`, async ({ page }) => {
+    const problems = watch(page);
+    await page.goto(path);
+    await editor(page).fill(code);
+    await expect(status(page)).toHaveText('The page is inked.', { timeout: 15_000 });
+    expect(problems).toEqual([]);
+  });
+
+test('the codex finds an idea', async ({ page }) => {
+  await page.goto('/codex');
+  await page.getByLabel('Find an idea').fill('mixin');
+  await expect(page.locator('main li')).toHaveCount(2);
+  await page.getByLabel('Find an idea').fill('zzz');
+  await expect(page.locator('main')).toContainText('Nothing here');
+});
+
+test('an unknown address shows the blank page', async ({ page }) => {
+  const response = await page.goto('/play/blank/nowhere');
+  expect(response?.status()).toBe(404);
+  await expect(page.locator('h1')).toHaveText('This page is blank');
+});

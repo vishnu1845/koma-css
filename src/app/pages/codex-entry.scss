@@ -1,0 +1,57 @@
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 640px) minmax(0, 460px);
+  justify-content: center;
+  gap: clamp(28px, 6vw, 90px);
+  padding: 34px clamp(14px, 4vw, 48px) 70px;
+}
+.crumb {
+  color: var(--muted);
+}
+h1 {
+  margin: 8px 0 16px;
+  font-size: clamp(32px, 5vw, 60px);
+  overflow-wrap: anywhere;
+}
+h2 {
+  margin: 34px 0 8px;
+  color: color-mix(in oklab, var(--spot), white 38%);
+  font-size: 22px;
+}
+.what {
+  font-size: 21px;
+  line-height: 1.5;
+}
+.code {
+  margin-top: 16px;
+  padding: 16px 18px;
+  background: var(--ink-2);
+}
+.actions,
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 34px;
+}
+nav {
+  justify-content: space-between;
+  color: var(--muted);
+
+  a {
+    padding: 8px 0;
+    text-underline-offset: 4px;
+  }
+}
+aside app-stage {
+  position: sticky;
+  top: 24px;
+}
+@media (max-width: 860px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  aside {
+    max-width: 460px;
+  }
+}
