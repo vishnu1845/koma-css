@@ -9,7 +9,8 @@ export class Seo {
   private readonly document = inject(DOCUMENT);
 
   set(title: string, description: string, path: string): void {
-    const url = SITE_URL + path;
+    // The host serves every page as a folder, so its real address ends with a slash
+    const url = SITE_URL + path.replace(/\/?$/, '/');
     this.title.setTitle(title);
     this.meta.updateTag({ name: 'description', content: description });
     for (const [property, content] of [

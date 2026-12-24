@@ -115,7 +115,7 @@
     }
 
     <div class="actions">
-      @if (won()) {
+      @if (won() || tooOld()) {
         <button type="button" class="btn main" (click)="next()">
           {{ following() ? 'Turn the page' : 'Read your volume' }}
         </button>

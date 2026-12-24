@@ -1,5 +1,6 @@
 <h1 align="center">KOMA</h1>
 <p align="center"><strong>The CSS manga you play.</strong></p>
+<p align="center"><a href="https://vishnu1845.github.io/koma-css/"><strong>Play it now</strong></a></p>
 
 ![Cover of KOMA: Sumi on a rooftop in front of the moon, with a pen as tall as she is](docs/images/cover.png)
 

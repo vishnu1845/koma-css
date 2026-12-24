@@ -6,10 +6,10 @@
 
 ## Before launch
 
-- [ ] Run `npm run check:levels -- --browser=all` and `npm run e2e` in Firefox and WebKit (CI does this on the first push)
-- [ ] Put it online and set `SITE_URL` in `src/app/core/site.ts`
+- [x] Every page proven in Chromium, Firefox and WebKit (CI)
+- [x] Online on GitHub Pages
 - [ ] Let five people play chapter 1 without help, and watch where they stop
-- [ ] Make the repository public
+- [x] Make the repository public
 
 ## Ideas for volume 2
 

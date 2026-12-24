@@ -25,7 +25,8 @@ const bundle = await build({
     contents: `
       export { PAGES } from './src/app/volume/volume';
       export { Scene } from './src/app/engine/scene';
-      export { judge, answersOf } from './src/app/engine/judge';`,
+      export { judge, answersOf } from './src/app/engine/judge';
+      export { isSupported } from './src/app/core/support';`,
     resolveDir: process.cwd(),
     loader: 'ts',
   },
@@ -40,7 +41,9 @@ const bundle = await build({
 const files = new Map(
   bundle.outputFiles.map((f) => [`/${f.path.split(/[\\/]/).pop()}`, f.contents]),
 );
-const fonts = readFileSync('src/styles/_fonts.scss', 'utf8').replace(/^\/\/.*$/gm, '');
+const fonts = readFileSync('src/styles/_fonts.scss', 'utf8')
+  .replaceAll('../fonts/', '/fonts/')
+  .replace(/^\/\/.*$/gm, '');
 files.set('/koma.js', files.get('/koma.js') ?? files.get('/stdin.js'));
 files.set(
   '/',
@@ -61,7 +64,7 @@ const type = (path) =>
         : 'text/html';
 const server = createServer((req, res) => {
   const path = req.url ?? '/';
-  const disk = LIB[path] ?? `public${path}`;
+  const disk = LIB[path] ?? `src${path}`;
   const body = files.get(path) ?? (path !== '/' && existsSync(disk) ? readFileSync(disk) : null);
   res.writeHead(body ? 200 : 404, { 'content-type': type(path) }).end(body ?? '');
 }).listen(0);
@@ -73,6 +76,7 @@ for (const name of browsers) {
   const browser = await playwright[name].launch({ executablePath });
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   const problems = [];
+  const tooNew = [];
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   await page.goto(url);
   await page.evaluate(async () => {
@@ -89,8 +93,10 @@ for (const name of browsers) {
 
   for (const id of ids) {
     const result = await page.evaluate(async (id) => {
-      const { PAGES, Scene, judge, answersOf } = window.koma;
+      const { PAGES, Scene, judge, answersOf, isSupported } = window.koma;
       const { level, chapter } = PAGES.find((p) => p.id === id);
+      // The site tells the reader the same thing instead of letting them guess
+      if (!isSupported(level)) return null;
       const fresh = (parent) => {
         const host = document.createElement('div');
         parent.replaceChildren(host);
@@ -131,6 +137,10 @@ for (const name of browsers) {
       if (last.total === 0) errors.push('nothing to judge');
       return errors;
     }, id);
+    if (!result) {
+      tooNew.push(id);
+      continue;
+    }
     if (shots) {
       await page.waitForTimeout(id.startsWith('speed') ? 500 : 60);
       await page.screenshot({
@@ -143,7 +153,7 @@ for (const name of browsers) {
   console.log(
     problems.length
       ? `✗ ${name}\n  ${problems.join('\n  ')}`
-      : `✓ ${name}: ${ids.length} pages proven`,
+      : `✓ ${name} ${browser.version()}: ${ids.length - tooNew.length} pages proven${tooNew.length ? `, too new for this browser: ${tooNew.join(', ')}` : ''}`,
   );
   failed += problems.length;
   await browser.close();

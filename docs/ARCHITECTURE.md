@@ -45,4 +45,10 @@ src/app/
 
 ## Hosting
 
-`npm run build` writes plain files to `dist/koma-css/browser`. Put them on Cloudflare Pages, GitHub Pages or any static host. If the address is not `https://koma-css.pages.dev`, change `SITE_URL` in `src/app/core/site.ts`. The site expects to live at the root of its domain.
+The site runs on GitHub Pages: https://vishnu1845.github.io/koma-css/
+
+Every push to `main` runs `.github/workflows/check.yml`. Only when all checks are green does it deploy the exact files that were tested.
+
+- `npm run build:pages` builds for the folder `/koma-css/`, `npm run build` for the root of a domain.
+- `npm run preview` and `npm run e2e` read the folder from the build, so they work with both.
+- Moving to another address: change `SITE_URL` in `src/app/core/site.ts`.

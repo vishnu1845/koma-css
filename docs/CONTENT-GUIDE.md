@@ -24,4 +24,4 @@ npm run facts                                       # after changing learn.docs 
 
 A page is 600 × 840. Give `data-k` to every box that should be compared. Use `noDraft` when nothing moves, `look` when a computed style matters, `front` for stacking.
 
-If you use Japanese letters that no other page uses, the font files need them too: they are subsets (`public/fonts`).
+If you use Japanese letters that no other page uses, the font files need them too: they are subsets (`src/fonts`).

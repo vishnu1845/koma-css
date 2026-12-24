@@ -25,7 +25,7 @@ const files = new Map<string, Promise<string>>();
 function libraryFile(name: string): Promise<string> {
   let file = files.get(name);
   if (!file) {
-    file = fetch(`/lib/${name}`).then((response) => {
+    file = fetch(new URL(`lib/${name}`, document.baseURI)).then((response) => {
       if (!response.ok)
         throw new Error('A library file could not be loaded. Check your connection.');
       return response.text();

@@ -6,6 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "postbuild": "node scripts/after-build.mjs",
+    "build:pages": "ng build --base-href /koma-css/ && node scripts/after-build.mjs",
     "preview": "node scripts/serve.mjs",
     "test": "ng test",
     "test:ci": "ng test --watch=false",

@@ -83,7 +83,7 @@ export class Play {
     const outcome = this.outcome();
     const { level } = this.page();
     if (this.tooOld())
-      return 'Your browser doesn’t know this feature yet. Update it to play this page.';
+      return 'Your browser doesn’t know this feature yet. Update it to play this page, or go on to the next one.';
     if (!outcome) return '';
     const { done, total, win } = outcome.verdict;
     if (win) return 'The page is inked.';
@@ -157,7 +157,7 @@ export class Play {
 
   protected next(): void {
     const page = this.following();
-    if (!this.won()) return;
+    if (!this.won() && !this.tooOld()) return;
     void this.router.navigateByUrl(page ? `/play/${page.id}` : '/volume');
   }
 }

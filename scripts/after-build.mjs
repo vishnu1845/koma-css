@@ -14,7 +14,7 @@ const pages = readdirSync(dist, { recursive: true })
 
 writeFileSync(
   join(dist, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((path) => `  <url><loc>${site}${path}</loc></url>`).join('\n')}\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((path) => `  <url><loc>${site}${path.replace(/\/?$/, '/')}</loc></url>`).join('\n')}\n</urlset>\n`,
 );
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
 writeFileSync(
@@ -29,7 +29,7 @@ writeFileSync(
           .replaceAll('&quot;', '"')
           .replaceAll('&lt;', '<')
           .replaceAll('&gt;', '>');
-      return `- [${text(/<title>([^:|<]*(?::[^:|<]*)?)/).replace(/: what it is.*$/, '')}](${site}${path}): ${text(/name="description" content="([^"]*)"/)}`;
+      return `- [${text(/<title>([^:|<]*(?::[^:|<]*)?)/).replace(/: what it is.*$/, '')}](${site}${path}/): ${text(/name="description" content="([^"]*)"/)}`;
     })
     .join('\n')}\n`,
 );
