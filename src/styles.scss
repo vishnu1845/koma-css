@@ -120,14 +120,20 @@ button {
   white-space: nowrap;
 }
 
-// PAGE TURN
+// PAGE TURN: only the manga page moves. A moving root would swallow every click while it moves.
 @view-transition {
   navigation: auto;
 }
-::view-transition-old(root) {
+:root {
+  view-transition-name: none;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(manga) {
   animation: 160ms ease-in both leave;
 }
-::view-transition-new(root) {
+::view-transition-new(manga) {
   animation: 240ms ease-out both enter;
 }
 @keyframes leave {

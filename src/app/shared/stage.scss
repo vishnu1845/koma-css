@@ -9,6 +9,9 @@
   overflow: hidden;
   background: #f6f4ee;
 }
+:host-context(.play) .fit {
+  view-transition-name: manga;
+}
 .sheet {
   width: 600px;
   height: 840px;

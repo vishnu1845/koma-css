@@ -28,6 +28,8 @@ test('every page opens without errors, has its own title and fits the screen', a
   for (const path of paths) {
     await page.goto(at(path));
     await expect(page.locator('h1')).toHaveCount(1);
+    // Leaving while the scripts still load is an error in WebKit, not a problem of the page
+    await page.waitForLoadState('networkidle');
     titles.add(await page.title());
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
@@ -49,6 +51,27 @@ test('solve a page: wrong first, then right, then turn the page', async ({ page 
   await expect(page.locator('h1')).toHaveText('Words against the wall');
   await expect(editor(page)).toHaveValue('');
   expect(problems).toEqual([]);
+});
+
+test('a click works while the page is still turning', async ({ page }) => {
+  await page.goto(at('/play/blank/height'));
+  await expect(status(page)).toHaveText(/boxes/);
+  await page.getByRole('link', { name: /^Skip to/ }).click();
+  await expect(page.locator('h1')).toHaveText('Words against the wall');
+  const { x, y, turning } = await page.evaluate(() => {
+    const button =
+      document.querySelector('.actions button')?.getBoundingClientRect() ?? new DOMRect();
+    return {
+      x: button.x + button.width / 2,
+      y: button.y + button.height / 2,
+      turning: document
+        .getAnimations()
+        .some(({ effect }) => (effect as KeyframeEffect).pseudoElement?.includes('manga')),
+    };
+  });
+  test.skip(!turning, 'the page turned before we could click');
+  await page.mouse.click(x, y);
+  await expect(page.locator('.hints li')).toHaveCount(1);
 });
 
 test('hints open one at a time, the answer comes last', async ({ page }) => {
